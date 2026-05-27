@@ -1,1 +1,657 @@
-https://yushinmai-ctrl.github.io/social-style-test/
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ソーシャルスタイル診断</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 40px 36px;
+      max-width: 540px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== WELCOME ===== */
+    .welcome-icon { font-size: 72px; text-align: center; margin-bottom: 16px; }
+    .welcome-title {
+      font-size: 26px; font-weight: 800;
+      text-align: center; color: #2d2d5e;
+      margin-bottom: 8px;
+    }
+    .welcome-sub {
+      text-align: center; color: #666;
+      font-size: 14px; margin-bottom: 28px;
+      line-height: 1.7;
+    }
+    .badges {
+      display: flex; gap: 12px; justify-content: center;
+      margin-bottom: 32px; flex-wrap: wrap;
+    }
+    .badge {
+      background: #f0f0fa; color: #5555aa;
+      border-radius: 20px; padding: 6px 16px;
+      font-size: 13px; font-weight: 600;
+    }
+    .types-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin-bottom: 32px;
+    }
+    .type-chip {
+      border-radius: 14px; padding: 14px;
+      text-align: center;
+    }
+    .type-chip .t-icon { font-size: 28px; }
+    .type-chip .t-name { font-size: 13px; font-weight: 700; margin-top: 4px; }
+    .type-chip .t-desc { font-size: 11px; opacity: .75; margin-top: 2px; }
+    .driver-chip   { background: #fff0f0; color: #c0392b; }
+    .express-chip  { background: #fff8e0; color: #d68910; }
+    .amiable-chip  { background: #eafaf1; color: #1e8449; }
+    .analytic-chip { background: #eaf0fb; color: #1a5276; }
+
+    /* ===== QUESTION ===== */
+    .progress-wrap {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 28px;
+    }
+    .progress-bar {
+      flex: 1; height: 8px; background: #eee;
+      border-radius: 8px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 8px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      transition: width 0.3s ease;
+    }
+    .progress-text { font-size: 13px; color: #888; white-space: nowrap; }
+
+    .q-number {
+      font-size: 12px; font-weight: 700;
+      color: #888; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .q-text {
+      font-size: 22px; font-weight: 700;
+      color: #2d2d5e; line-height: 1.5;
+      margin-bottom: 36px; min-height: 80px;
+    }
+    .btn-group {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .btn-yes, .btn-no {
+      border: none; border-radius: 16px;
+      padding: 18px; font-size: 18px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-yes {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+    }
+    .btn-no {
+      background: #f0f0f0; color: #555;
+    }
+    .btn-yes:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(102,126,234,0.45); }
+    .btn-no:hover  { transform: translateY(-2px); background: #e4e4e4; }
+
+    /* ===== LOADING ===== */
+    .loading-wrap { text-align: center; padding: 40px 0; }
+    .spinner {
+      width: 56px; height: 56px;
+      border: 5px solid #eee;
+      border-top-color: #764ba2;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { color: #888; font-size: 15px; }
+
+    /* ===== RESULT ===== */
+    .result-header {
+      border-radius: 16px; padding: 28px;
+      text-align: center; margin-bottom: 28px;
+    }
+    .result-icon  { font-size: 60px; }
+    .result-label { font-size: 12px; font-weight: 700; letter-spacing: 2px; opacity: .7; margin-top: 8px; }
+    .result-name  { font-size: 32px; font-weight: 900; margin-top: 4px; }
+    .result-catch { font-size: 15px; margin-top: 6px; opacity: .85; line-height: 1.5; }
+
+    /* 4-quadrant map */
+    .quadrant-wrap { margin-bottom: 24px; }
+    .quadrant-title {
+      font-size: 13px; color: #888; font-weight: 600;
+      margin-bottom: 10px; text-align: center;
+    }
+    .quadrant-grid {
+      position: relative;
+      width: 260px; height: 260px;
+      margin: 0 auto;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+    }
+    .q-cell {
+      position: absolute;
+      width: 50%; height: 50%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #bbb;
+      transition: all 0.4s;
+    }
+    .q-cell span { font-size: 18px; margin-bottom: 2px; }
+    .q-cell.active { color: inherit; }
+
+    .q-tl { top:0; left:0; border-bottom:1px solid #ddd; border-right:1px solid #ddd; }
+    .q-tr { top:0; right:0; border-bottom:1px solid #ddd; }
+    .q-bl { bottom:0; left:0; border-right:1px solid #ddd; }
+    .q-br { bottom:0; right:0; }
+
+    .quadrant-axis-y {
+      position: absolute; left: -56px; top: 50%;
+      transform: translateY(-50%) rotate(-90deg);
+      font-size: 10px; color: #aaa; white-space: nowrap;
+    }
+    .quadrant-axis-x {
+      position: absolute; left: 50%; bottom: -26px;
+      transform: translateX(-50%);
+      font-size: 10px; color: #aaa; white-space: nowrap;
+    }
+    .quadrant-outer {
+      position: relative; width: 260px; margin: 0 auto 8px;
+      padding: 8px 0 28px 64px;
+    }
+
+    /* dot */
+    .q-dot {
+      position: absolute; width: 18px; height: 18px;
+      border-radius: 50%; background: #333;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      transform: translate(-50%, -50%);
+      transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 10;
+    }
+
+    /* Score bars */
+    .score-section { margin-bottom: 24px; }
+    .score-title { font-size: 13px; color: #888; font-weight: 600; margin-bottom: 12px; }
+    .score-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .score-label { font-size: 13px; color: #555; width: 60px; flex-shrink: 0; }
+    .score-track {
+      flex: 1; height: 10px; background: #eee;
+      border-radius: 10px; overflow: hidden;
+    }
+    .score-bar {
+      height: 100%; border-radius: 10px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      transition: width 0.8s ease;
+    }
+    .score-pct { font-size: 12px; color: #888; width: 36px; text-align: right; }
+
+    /* Detail sections */
+    .section { margin-bottom: 20px; }
+    .section-title {
+      font-size: 13px; font-weight: 700;
+      color: #888; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    .section p { font-size: 15px; color: #444; line-height: 1.7; }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      border-radius: 20px; padding: 5px 14px;
+      font-size: 13px; font-weight: 600;
+    }
+    .tag-pos { background: #eafaf1; color: #1e8449; }
+    .tag-neg { background: #fff0f0; color: #c0392b; }
+
+    .btn-retry {
+      width: 100%; border: none; border-radius: 14px;
+      padding: 16px; font-size: 16px; font-weight: 700;
+      cursor: pointer; margin-top: 8px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff; transition: all 0.15s;
+    }
+    .btn-retry:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(102,126,234,0.4); }
+
+    /* START button */
+    .btn-start {
+      width: 100%; border: none; border-radius: 16px;
+      padding: 18px; font-size: 18px; font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff; transition: all 0.15s;
+      letter-spacing: 1px;
+    }
+    .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(102,126,234,0.45); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="card" id="app">
+
+  <!-- ===== SCREEN: WELCOME ===== -->
+  <div id="screen-welcome">
+    <div class="welcome-icon">🧠</div>
+    <div class="welcome-title">ソーシャルスタイル診断</div>
+    <div class="welcome-sub">
+      あなたのコミュニケーションスタイルを<br>
+      30問・約3分で診断します。
+    </div>
+    <div class="badges">
+      <div class="badge">📝 30問</div>
+      <div class="badge">⏱ 約3分</div>
+      <div class="badge">4タイプ診断</div>
+    </div>
+    <div class="types-grid">
+      <div class="type-chip driver-chip">
+        <div class="t-icon">🚀</div>
+        <div class="t-name">ドライバー</div>
+        <div class="t-desc">合理的・目標志向</div>
+      </div>
+      <div class="type-chip express-chip">
+        <div class="t-icon">🌟</div>
+        <div class="t-name">エクスプレッシブ</div>
+        <div class="t-desc">明るい盛り上げ役</div>
+      </div>
+      <div class="type-chip amiable-chip">
+        <div class="t-icon">💚</div>
+        <div class="t-name">エミアブル</div>
+        <div class="t-desc">優しく協調性が高い</div>
+      </div>
+      <div class="type-chip analytic-chip">
+        <div class="t-icon">🔬</div>
+        <div class="t-name">アナリティカル</div>
+        <div class="t-desc">冷静でロジカル</div>
+      </div>
+    </div>
+    <button class="btn-start" onclick="startTest()">診断をはじめる →</button>
+  </div>
+
+  <!-- ===== SCREEN: QUESTION ===== -->
+  <div id="screen-question" class="hidden">
+    <div class="progress-wrap">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="progress-text" id="progress-text">0 / 30</div>
+    </div>
+    <div class="q-number" id="q-number">Q1</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="btn-group">
+      <button class="btn-yes" onclick="answer(true)">そう思う</button>
+      <button class="btn-no"  onclick="answer(false)">思わない</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: LOADING ===== -->
+  <div id="screen-loading" class="hidden">
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <div class="loading-text">診断中...</div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: RESULT ===== -->
+  <div id="screen-result" class="hidden">
+    <div class="result-header" id="result-header">
+      <div class="result-icon" id="result-icon"></div>
+      <div class="result-label">YOUR SOCIAL STYLE</div>
+      <div class="result-name" id="result-name"></div>
+      <div class="result-catch" id="result-catch"></div>
+    </div>
+
+    <div class="quadrant-outer">
+      <div class="quadrant-axis-y">感受性（低 ← → 高）</div>
+      <div class="quadrant-grid" id="quadrant-grid">
+        <!-- TL = Analytical (低A 低R), TR = Amiable (低A 高R) -->
+        <!-- BL = Driver (高A 低R),   BR = Expressive (高A 高R) -->
+        <div class="q-cell q-tl" id="qcell-AN">
+          <span>🔬</span>アナリティカル
+        </div>
+        <div class="q-cell q-tr" id="qcell-AM">
+          <span>💚</span>エミアブル
+        </div>
+        <div class="q-cell q-bl" id="qcell-DR">
+          <span>🚀</span>ドライバー
+        </div>
+        <div class="q-cell q-br" id="qcell-EX">
+          <span>🌟</span>エクスプレッシブ
+        </div>
+        <div class="q-dot" id="q-dot" style="left:50%;top:50%"></div>
+      </div>
+      <div class="quadrant-axis-x">主張性（低 ← → 高）</div>
+    </div>
+
+    <div class="score-section">
+      <div class="score-title">スコア詳細</div>
+      <div class="score-row">
+        <div class="score-label">主張性</div>
+        <div class="score-track"><div class="score-bar" id="bar-a" style="width:0%"></div></div>
+        <div class="score-pct" id="pct-a">0%</div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">感受性</div>
+        <div class="score-track"><div class="score-bar" id="bar-r" style="width:0%"></div></div>
+        <div class="score-pct" id="pct-r">0%</div>
+      </div>
+    </div>
+
+    <div class="section" id="result-desc-section">
+      <div class="section-title">どんな人？</div>
+      <p id="result-desc"></p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">強み</div>
+      <div class="tag-list" id="tags-strength"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">弱み</div>
+      <div class="tag-list" id="tags-weakness"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">コミュニケーションのコツ</div>
+      <p id="result-comm"></p>
+    </div>
+
+    <button class="btn-retry" onclick="restartTest()">もう一度診断する</button>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   QUESTIONS
+   axis: 'A' = Assertiveness, 'R' = Responsiveness
+   direction: +1 = high, -1 = low
+   ============================================================ */
+const questions = [
+  { text: "リーダーシップがあるほうだ",          axis:'A', dir:+1 },
+  { text: "話すのが好きでよく喋る",              axis:'R', dir:+1 },
+  { text: "人のアドバイスには素直に従うほうだ",  axis:'A', dir:-1 },
+  { text: "直感よりも事実やデータを大事にする",  axis:'R', dir:-1 },
+  { text: "新しいチャレンジが好きだ",            axis:'A', dir:+1 },
+  { text: "明るい性格だと思う",                  axis:'R', dir:+1 },
+  { text: "協調性があるほうだと思う",            axis:'R', dir:+1 },
+  { text: "人と関わるよりモノ作りに没頭したい", axis:'R', dir:-1 },
+  { text: "負けず嫌いだ",                        axis:'A', dir:+1 },
+  { text: "真面目な性格だと思う",                axis:'R', dir:-1 },
+  { text: "困っている人をほっとけないタチだ",    axis:'R', dir:+1 },
+  { text: "行動力があるほうだ",                  axis:'A', dir:+1 },
+  { text: "細かい気遣いが得意だ",                axis:'R', dir:+1 },
+  { text: "頑固な性格だと思う",                  axis:'A', dir:+1 },
+  { text: "人に優しいほうだ",                    axis:'R', dir:+1 },
+  { text: "飽き性だ",                            axis:'R', dir:+1 },
+  { text: "鈍感な性格だと思う",                  axis:'R', dir:-1 },
+  { text: "仕事をするならチームより個人重視だ",  axis:'R', dir:-1 },
+  { text: "落ち着いていてほとんど怒ることはない",axis:'R', dir:-1 },
+  { text: "何事も理解するのは早いほうだと思う",  axis:'R', dir:-1 },
+  { text: "感情があまり顔に出ないタイプだ",      axis:'R', dir:-1 },
+  { text: "アドリブが得意なほうだ",              axis:'R', dir:+1 },
+  { text: "ルールはしっかり守るべきだと思う",    axis:'R', dir:-1 },
+  { text: "物事を決める際に優柔不断になりがちだ",axis:'A', dir:-1 },
+  { text: "できるだけリスクは取りたくない",      axis:'R', dir:-1 },
+  { text: "自己主張は強いほうだ",                axis:'A', dir:+1 },
+  { text: "社交的な性格だ",                      axis:'R', dir:+1 },
+  { text: "疑い深く他人をなかなか信用しない",    axis:'R', dir:-1 },
+  { text: "何事も計画的に進める",                axis:'R', dir:-1 },
+  { text: "流行に敏感だ",                        axis:'R', dir:+1 },
+];
+
+/* Scoring ranges:
+   A-score: high(+1): Q1,Q5,Q9,Q12,Q14,Q26 → max=+6
+            low (-1): Q3,Q24               → min=-2
+   R-score: high(+1): Q2,Q6,Q7,Q11,Q13,Q15,Q16,Q22,Q27,Q30 → max=+10
+            low (-1): Q4,Q8,Q10,Q17,Q18,Q19,Q20,Q21,Q23,Q25,Q28,Q29 → min=-12
+*/
+const A_MIN = -2, A_MAX = 6;
+const R_MIN = -12, R_MAX = 10;
+
+const TYPES = {
+  DR: {
+    id: 'DR', icon: '🚀', name: 'ドライバー',
+    catch: '合理的で高い目標達成意欲を持つ行動派',
+    color: '#c0392b', bg: '#fff0f0',
+    desc: '論理的かつ結果重視で、スピード感を持って目標に向かって突き進むタイプです。リーダーシップが強く、決断力があります。感情よりも事実を重視し、効率的に物事を進めます。',
+    strengths: ['決断力','リーダーシップ','目標達成力','効率性','行動力'],
+    weaknesses: ['独断的になりやすい','感情を無視しがち','せっかち','融通が利かない'],
+    comm: '結論から端的に話す、無駄なおしゃべりを省いて要点を伝えましょう。データや成果を示しながら、相手が決断しやすい環境を整えると効果的です。',
+  },
+  EX: {
+    id: 'EX', icon: '🌟', name: 'エクスプレッシブ',
+    catch: '明るい盛り上げ役で感情豊かなコミュニケーター',
+    color: '#d68910', bg: '#fff8e0',
+    desc: '感情表現が豊かで社交的、アイデアや夢を語ることが得意なタイプです。チームを盛り上げるエネルギッシュな存在で、直感や閃きを大切にします。',
+    strengths: ['コミュニケーション力','創造性','熱意・情熱','行動の速さ','感情表現'],
+    weaknesses: ['計画性が低い','感情的になりやすい','飽きやすい','細部が苦手'],
+    comm: '感情や気持ちを大切にして接しましょう。夢や可能性を一緒に語ることでモチベーションが高まります。ルールや制約よりも、ワクワク感を前面に出すと響きます。',
+  },
+  AM: {
+    id: 'AM', icon: '💚', name: 'エミアブル',
+    catch: '優しく協調性が高い、人を支えるサポーター',
+    color: '#1e8449', bg: '#eafaf1',
+    desc: '人間関係を大切にし、周囲との調和を重んじる温かいタイプです。聞き上手で共感力が高く、チームの潤滑油的な役割を果たします。',
+    strengths: ['共感力','チームワーク','柔軟性','聞き上手','信頼関係の構築'],
+    weaknesses: ['優柔不断','主張が弱い','断れない','変化を嫌う'],
+    comm: '安心感と信頼を築くことが最優先です。意見を押しつけず、相手の気持ちに寄り添いながら話を進めましょう。急かさず、丁寧に時間をかけて関係を育みましょう。',
+  },
+  AN: {
+    id: 'AN', icon: '🔬', name: 'アナリティカル',
+    catch: '冷静でロジカル、データを愛する分析家',
+    color: '#1a5276', bg: '#eaf0fb',
+    desc: '論理的・分析的な思考で物事を深く掘り下げるタイプです。データや根拠を重視し、正確さと品質にこだわります。感情よりも事実や理論で判断します。',
+    strengths: ['分析力','正確性','論理的思考','慎重さ','専門性'],
+    weaknesses: ['決断が遅い','人間関係が苦手','過剰な完璧主義','感情表現が乏しい'],
+    comm: 'データや根拠・証拠を用意して話しましょう。感情的なアプローチより、論理的な説明が響きます。時間をかけて詳細に説明し、相手が十分に検討できる環境を作りましょう。',
+  },
+};
+
+let currentQ = 0;
+let aScore = 0;
+let rScore = 0;
+
+function showScreen(id) {
+  ['screen-welcome','screen-question','screen-loading','screen-result']
+    .forEach(s => document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function startTest() {
+  currentQ = 0; aScore = 0; rScore = 0;
+  showScreen('screen-question');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const pct = Math.round(currentQ / questions.length * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = currentQ + ' / ' + questions.length;
+  document.getElementById('q-number').textContent = 'Q' + (currentQ + 1);
+  document.getElementById('q-text').textContent = q.text;
+}
+
+function answer(yes) {
+  const q = questions[currentQ];
+  if (yes) {
+    if (q.axis === 'A') aScore += q.dir;
+    else                rScore += q.dir;
+  }
+  currentQ++;
+  if (currentQ < questions.length) {
+    // slide animation
+    const qText = document.getElementById('q-text');
+    qText.style.opacity = '0';
+    qText.style.transform = 'translateX(-20px)';
+    setTimeout(() => {
+      renderQuestion();
+      qText.style.transition = 'none';
+      qText.style.opacity = '0';
+      qText.style.transform = 'translateX(20px)';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        qText.style.transition = 'opacity 0.25s, transform 0.25s';
+        qText.style.opacity = '1';
+        qText.style.transform = 'translateX(0)';
+      }));
+    }, 100);
+  } else {
+    showScreen('screen-loading');
+    setTimeout(showResult, 1200);
+  }
+}
+
+function showResult() {
+  // Normalize 0-100
+  const aNorm = Math.round((aScore - A_MIN) / (A_MAX - A_MIN) * 100);
+  const rNorm = Math.round((rScore - R_MIN) / (R_MAX - R_MIN) * 100);
+
+  // Determine type
+  const highA = aNorm >= 50;
+  const highR = rNorm >= 50;
+  let typeId;
+  if (highA && highR)  typeId = 'EX';
+  else if (highA)      typeId = 'DR';
+  else if (highR)      typeId = 'AM';
+  else                 typeId = 'AN';
+
+  const t = TYPES[typeId];
+
+  // Render header
+  const header = document.getElementById('result-header');
+  header.style.background = t.bg;
+  header.style.color = t.color;
+  document.getElementById('result-icon').textContent = t.icon;
+  document.getElementById('result-name').textContent = t.name;
+  document.getElementById('result-catch').textContent = t.catch;
+
+  // Quadrant highlight
+  ['DR','EX','AM','AN'].forEach(id => {
+    const el = document.getElementById('qcell-' + id);
+    el.classList.remove('active');
+    el.style.color = '#ccc';
+    el.style.background = 'transparent';
+  });
+  const activeCell = document.getElementById('qcell-' + typeId);
+  activeCell.classList.add('active');
+  activeCell.style.color = t.color;
+  activeCell.style.background = t.bg;
+
+  // Dot position
+  // X axis = assertiveness (left=low, right=high)
+  // Y axis = responsiveness (top=high, bottom=low)  ← inverted for screen coords
+  // Quadrant layout:
+  //   TL = Analytical (低A, 低R → 感受性: 低 on Y means top in screen = ambiguous)
+  // Let's define:
+  //   TL = Analytical (低A, 高R) ... wait I defined TL=Analytical and TR=Amiable
+  //   Looking at my HTML:
+  //   TL = Analytical, TR = Amiable
+  //   BL = Driver,     BR = Expressive
+  // So X = assertiveness (left=low, right=high)
+  //    Y = responsiveness (top=low/control, bottom=high/emote)? No...
+  // Let me re-check the cells:
+  //   TL=Analytical: low assertiveness, low responsiveness
+  //   TR=Amiable: low assertiveness, high responsiveness
+  //   BL=Driver: high assertiveness, low responsiveness
+  //   BR=Expressive: high assertiveness, high responsiveness
+  // So X increases left→right = assertiveness increases
+  //    Y decreases top→bottom = responsiveness: top=low, bottom=high? No...
+  //    TR = Amiable = low A, high R → right side of X? No...
+  // Wait, TL=low assertiveness, TR=low assertiveness too (both left column)
+  // Actually TL/TR are left=low assertiveness, right=high? No...
+  // In the grid, left column = TL/BL, right column = TR/BR
+  // TL=Analytical(lowA), BL=Driver(highA) → left column has both low and high A
+  // That's wrong. Let me re-think the layout.
+  //
+  // Standard Social Styles quadrant:
+  //         | Low R | High R
+  //   Low A | AN    | AM
+  //   High A | DR   | EX
+  //
+  // In screen coordinates:
+  // Top-Left = Analytical (lowA, lowR)
+  // Top-Right = Amiable (lowA, highR)
+  // Bottom-Left = Driver (highA, lowR)
+  // Bottom-Right = Expressive (highA, highR)
+  // → X axis: left=low assertiveness, right=high assertiveness? No, left col = lowA, right col = highA?
+  // Wait: TL=lowA,lowR and BL=highA,lowR → both on the LEFT → so left col has all R levels, but assertiveness varies by row!
+  // The rows determine assertiveness, the columns determine responsiveness:
+  //   Top row = low assertiveness (AN, AM)
+  //   Bottom row = high assertiveness (DR, EX)
+  //   Left column = low responsiveness (AN, DR)
+  //   Right column = high responsiveness (AM, EX)
+  //
+  // So in the grid:
+  //   X = responsiveness (left=low, right=high)
+  //   Y = assertiveness (top=low, bottom=high)
+  //
+  // Dot position:
+  //   dotLeft% = rNorm (responsiveness → left/right)
+  //   dotTop%  = (100 - aNorm) (assertiveness → high=bottom, low=top)
+
+  const dotLeft = rNorm;  // responsiveness: left=0%(low), right=100%(high)
+  const dotTop  = 100 - aNorm; // assertiveness: top=0%(high), bottom=100%(low) → invert: top=low, bottom=high
+
+  setTimeout(() => {
+    document.getElementById('q-dot').style.left = dotLeft + '%';
+    document.getElementById('q-dot').style.top  = dotTop  + '%';
+    document.getElementById('q-dot').style.background = t.color;
+  }, 100);
+
+  // Score bars
+  setTimeout(() => {
+    document.getElementById('bar-a').style.width = aNorm + '%';
+    document.getElementById('pct-a').textContent = aNorm + '%';
+    document.getElementById('bar-r').style.width = rNorm + '%';
+    document.getElementById('pct-r').textContent = rNorm + '%';
+  }, 200);
+
+  // Description
+  document.getElementById('result-desc').textContent = t.desc;
+  document.getElementById('result-comm').textContent = t.comm;
+
+  // Tags
+  const strength = document.getElementById('tags-strength');
+  strength.innerHTML = t.strengths.map(s => `<span class="tag tag-pos">${s}</span>`).join('');
+  const weakness = document.getElementById('tags-weakness');
+  weakness.innerHTML = t.weaknesses.map(s => `<span class="tag tag-neg">${s}</span>`).join('');
+
+  // Update axis labels based on layout
+  document.querySelector('.quadrant-axis-x').textContent = '感受性（低 ← → 高）';
+  document.querySelector('.quadrant-axis-y').textContent = '主張性（低 ↑ ↓ 高）';
+
+  showScreen('screen-result');
+}
+
+function restartTest() {
+  showScreen('screen-welcome');
+}
+</script>
+</body>
+</html>
